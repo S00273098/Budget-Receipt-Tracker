@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import com.example.budgetreceipttracker.data.preferences.BudgetPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.example.budgetreceipttracker.utils.BudgetCalculator
 
 class BudgetViewModel(application: Application) :
     AndroidViewModel(application) {
@@ -60,7 +61,7 @@ class BudgetViewModel(application: Application) :
 
     val balance: StateFlow<Double> =
         combine(totalIncome, totalExpenses) { income, expenses ->
-            income - expenses
+            BudgetCalculator.calculateBalance(income, expenses)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),

@@ -19,6 +19,7 @@ import com.example.budgetreceipttracker.data.preferences.BudgetPreferences
 import kotlinx.coroutines.flow.first
 import java.util.Calendar
 import java.util.Locale
+import com.example.budgetreceipttracker.utils.BudgetCalculator
 
 class BudgetCheckWorker(
     context: Context,
@@ -72,13 +73,16 @@ class BudgetCheckWorker(
             .sumOf { it.amount }
 
         val percentage =
-            monthlyExpenses / monthlyBudget * 100
+            BudgetCalculator.calculateBudgetPercentage(
+                monthlyBudget,
+                monthlyExpenses
+            )
 
-        val alertLevel = when {
-            percentage >= 100 -> 100
-            percentage >= 80 -> 80
-            else -> 0
-        }
+        val alertLevel =
+            BudgetCalculator.getBudgetAlertLevel(
+                monthlyBudget,
+                monthlyExpenses
+            )
 
         if (alertLevel == 0) {
             preferences.setBudgetAlertKey("")

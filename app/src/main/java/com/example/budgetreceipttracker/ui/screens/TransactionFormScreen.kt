@@ -14,6 +14,7 @@ import com.example.budgetreceipttracker.data.local.TransactionEntity
 import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
+import com.example.budgetreceipttracker.utils.BudgetCalculator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -285,8 +286,7 @@ fun TransactionFormScreen(
                 if (
                     title.isBlank() ||
                     parsedAmount == null ||
-                    !parsedAmount.isFinite() ||
-                    parsedAmount <= 0
+                    !BudgetCalculator.isValidAmount(parsedAmount)
                 ) {
                     showError = true
                 } else {

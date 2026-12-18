@@ -106,14 +106,6 @@ fun TransactionsScreen(
             }
         }
 
-
-        Button(
-            onClick = onAddTransaction,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("+ Add Transaction")
-        }
-
         if (filteredTransactions.isEmpty()) {
             Text("No transactions found.")
         }

@@ -21,4 +21,40 @@ class BudgetPreferences(context: Context) {
             .putString("monthly_budget", amount.toString())
             .apply()
     }
+
+    fun getThemeMode(): String {
+        return preferences.getString(
+            "theme_mode", "SYSTEM"
+        ) ?: "SYSTEM"
+    }
+
+    fun setThemeMode(mode: String) {
+        preferences.edit()
+            .putString("theme_mode", mode)
+            .apply()
+    }
+
+    fun getShakeEnabled(): Boolean {
+        return preferences.getBoolean(
+            "shake_enabled", false
+        )
+    }
+
+    fun setShakeEnabled(enabled: Boolean) {
+        preferences.edit()
+            .putBoolean("shake_enabled", enabled)
+            .apply()
+    }
+
+    fun getAutoLightEnabled(): Boolean {
+        return preferences.getBoolean(
+            "auto_light_enabled", false
+        )
+    }
+
+    fun setAutoLightEnabled(enabled: Boolean) {
+        preferences.edit()
+            .putBoolean("auto_light_enabled", enabled)
+            .apply()
+    }
 }

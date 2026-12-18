@@ -17,6 +17,16 @@ import com.example.budgetreceipttracker.ui.screens.TransactionsScreen
 import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
 import com.example.budgetreceipttracker.ui.screens.BudgetsScreen
 import com.example.budgetreceipttracker.ui.screens.StatisticsScreen
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.budgetreceipttracker.sensors.SensorController
+import com.example.budgetreceipttracker.ui.screens.SettingsScreen
 
 @Composable
 fun AppNavigation(
@@ -28,6 +38,65 @@ fun AppNavigation(
     navController.currentBackStackEntryAsState()
 
     val currentRoute = backStackEntry?.destination?.route
+
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    val shakeEnabled by
+    budgetViewModel.shakeEnabled.collectAsStateWithLifecycle()
+
+    val autoLightEnabled by
+    budgetViewModel.autoLightEnabled.collectAsStateWithLifecycle()
+
+    val latestRoute by rememberUpdatedState(currentRoute)
+
+    val sensorController = remember(context, navController, budgetViewModel) {
+        SensorController(
+            context = context,
+            onShake = {
+                if (latestRoute == "dashboard") {
+                    navController.navigate("add_transaction") {
+                        launchSingleTop = true
+                    }
+                }
+            },
+            onLightChanged = { lux ->
+                budgetViewModel.updateLightLevel(lux)
+            }
+        )
+    }
+
+    DisposableEffect(
+        lifecycleOwner,
+        sensorController,
+        shakeEnabled,
+        autoLightEnabled
+    ) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    sensorController.start(
+                        shakeEnabled,
+                        autoLightEnabled
+                    )
+                }
+
+                Lifecycle.Event.ON_PAUSE -> {
+                    sensorController.stop()
+                }
+
+                else -> Unit
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            sensorController.stop()
+        }
+    }
+
 
     val destinations = listOf(
         "dashboard" to "Home",
@@ -134,7 +203,7 @@ fun AppNavigation(
             }
 
             composable("settings") {
-                PlaceholderScreen("Settings")
+                SettingsScreen(budgetViewModel)
             }
         }
     }

@@ -85,6 +85,60 @@ class BudgetViewModel(application: Application) :
         }
     }
 
+    private val _themeMode = MutableStateFlow(
+        budgetPreferences.getThemeMode()
+    )
+
+    val themeMode = _themeMode.asStateFlow()
+
+    private val _shakeEnabled = MutableStateFlow(
+        budgetPreferences.getShakeEnabled()
+    )
+
+    val shakeEnabled = _shakeEnabled.asStateFlow()
+
+    private val _autoLightEnabled = MutableStateFlow(
+        budgetPreferences.getAutoLightEnabled()
+    )
+
+    val autoLightEnabled = _autoLightEnabled.asStateFlow()
+
+    private val _lightLevel = MutableStateFlow<Float?>(null)
+    val lightLevel = _lightLevel.asStateFlow()
+
+    private val _sensorDarkTheme = MutableStateFlow(false)
+    val sensorDarkTheme = _sensorDarkTheme.asStateFlow()
+
+    fun setThemeMode(mode: String) {
+        budgetPreferences.setThemeMode(mode)
+        _themeMode.value = mode
+    }
+
+    fun setShakeEnabled(enabled: Boolean) {
+        budgetPreferences.setShakeEnabled(enabled)
+        _shakeEnabled.value = enabled
+    }
+
+    fun setAutoLightEnabled(enabled: Boolean) {
+        budgetPreferences.setAutoLightEnabled(enabled)
+        _autoLightEnabled.value = enabled
+
+        if (!enabled) {
+            _lightLevel.value = null
+        }
+    }
+
+    fun updateLightLevel(lux: Float) {
+        _lightLevel.value = lux
+
+        if (lux < 15f) {
+            _sensorDarkTheme.value = true
+        } else if (lux > 40f) {
+            _sensorDarkTheme.value = false
+        }
+    }
+
+
     suspend fun getTransactionById(id: Int): TransactionEntity? {
         return repository.getTransactionById(id)
     }

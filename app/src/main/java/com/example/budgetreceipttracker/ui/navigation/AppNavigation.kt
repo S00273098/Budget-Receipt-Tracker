@@ -8,8 +8,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.*
 import com.example.budgetreceipttracker.ui.screens.DashboardScreen
+import com.example.budgetreceipttracker.ui.screens.TransactionFormScreen
+import com.example.budgetreceipttracker.ui.screens.TransactionsScreen
 import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
 
 @Composable
@@ -17,7 +21,10 @@ fun AppNavigation(
     budgetViewModel: BudgetViewModel = viewModel()
 ) {
     val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
+
+    val backStackEntry by
+    navController.currentBackStackEntryAsState()
+
     val currentRoute = backStackEntry?.destination?.route
 
     val destinations = listOf(
@@ -30,26 +37,28 @@ fun AppNavigation(
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                destinations.forEach { (route, label) ->
-                    NavigationBarItem(
-                        selected = currentRoute == route,
-                        onClick = {
-                            navController.navigate(route) {
-                                popUpTo("dashboard") {
-                                    saveState = true
+            if (destinations.any { it.first == currentRoute }) {
+                NavigationBar {
+                    destinations.forEach { (route, label) ->
+                        NavigationBarItem(
+                            selected = currentRoute == route,
+                            onClick = {
+                                navController.navigate(route) {
+                                    popUpTo("dashboard") {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
+                            },
+                            icon = {
+                                Text(label.take(1))
+                            },
+                            label = {
+                                Text(label)
                             }
-                        },
-                        icon = {
-                            Text(label.take(1))
-                        },
-                        label = {
-                            Text(label)
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }
@@ -66,17 +75,52 @@ fun AppNavigation(
                         navController.navigate("add_transaction")
                     },
                     onViewTransactions = {
-                        navController.navigate("transactions")
+                        navController.navigate("transactions") {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
 
             composable("transactions") {
-                PlaceholderScreen("Transactions")
+                TransactionsScreen(
+                    viewModel = budgetViewModel,
+                    onAddTransaction = {
+                        navController.navigate("add_transaction")
+                    },
+                    onEditTransaction = { id ->
+                        navController.navigate("edit_transaction/$id")
+                    }
+                )
             }
 
             composable("add_transaction") {
-                PlaceholderScreen("Add Transaction")
+                TransactionFormScreen(
+                    viewModel = budgetViewModel,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(
+                route = "edit_transaction/{transactionId}",
+                arguments = listOf(
+                    navArgument("transactionId") {
+                        type = NavType.IntType
+                    }
+                )
+            ) { entry ->
+                val transactionId =
+                    entry.arguments?.getInt("transactionId")
+
+                TransactionFormScreen(
+                    viewModel = budgetViewModel,
+                    transactionId = transactionId,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
 
             composable("budgets") {

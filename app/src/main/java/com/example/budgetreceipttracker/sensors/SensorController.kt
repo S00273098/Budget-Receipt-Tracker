@@ -7,7 +7,6 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.SystemClock
 import kotlin.math.sqrt
-import android.util.Log
 
 class SensorController(
     context: Context,
@@ -80,7 +79,6 @@ class SensorController(
                 val acceleration =
                     sqrt(x * x + y * y + z * z) /
                             SensorManager.GRAVITY_EARTH
-                Log.d("ShakeSensor", "Acceleration: $acceleration g")
 
                 val now = SystemClock.elapsedRealtime()
 

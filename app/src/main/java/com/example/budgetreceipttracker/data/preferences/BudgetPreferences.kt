@@ -10,6 +10,18 @@ class BudgetPreferences(context: Context) {
             Context.MODE_PRIVATE
         )
 
+    fun getBudgetAlertKey(): String {
+        return preferences.getString(
+            "budget_alert_key", ""
+        ) ?: ""
+    }
+
+    fun setBudgetAlertKey(key: String) {
+        preferences.edit()
+            .putString("budget_alert_key", key)
+            .apply()
+    }
+
     fun getMonthlyBudget(): Double {
         return preferences
             .getString("monthly_budget", "0")

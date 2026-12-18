@@ -1,5 +1,4 @@
 package com.example.budgetreceipttracker
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,12 +10,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.budgetreceipttracker.ui.navigation.AppNavigation
 import com.example.budgetreceipttracker.ui.theme.BudgetReceiptTrackerTheme
 import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
+import com.example.budgetreceipttracker.workers.BudgetWorkScheduler
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        BudgetWorkScheduler.schedulePeriodicCheck(this)
 
         setContent {
 

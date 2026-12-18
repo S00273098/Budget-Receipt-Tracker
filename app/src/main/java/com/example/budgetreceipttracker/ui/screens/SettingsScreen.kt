@@ -14,11 +14,36 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
+import android.Manifest
+import android.os.Build
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.budgetreceipttracker.workers.BudgetWorkScheduler
 
 @Composable
 fun SettingsScreen(viewModel: BudgetViewModel) {
 
     val context = LocalContext.current
+
+    var notificationStatus by remember {
+        mutableStateOf("")
+    }
+
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (granted) {
+                BudgetWorkScheduler.checkNow(context)
+                notificationStatus = "Budget check queued."
+            } else {
+                notificationStatus =
+                    "Notification permission denied."
+            }
+        }
 
     val sensorManager = remember {
         context.getSystemService(Context.SENSOR_SERVICE)
@@ -196,6 +221,61 @@ fun SettingsScreen(viewModel: BudgetViewModel) {
                                 (lightLevel?.let {
                                     "${it.toInt()} lux"
                                 } ?: "Waiting for sensor...")
+                    )
+                }
+            }
+        }
+
+        Text(
+            "Background Monitoring",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "Automatic Budget Alerts",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Text(
+                    "WorkManager checks your monthly spending " +
+                            "approximately every six hours and sends " +
+                            "alerts when you reach 80% or 100% of your budget.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        if (
+                            Build.VERSION.SDK_INT >=
+                            Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notificationPermissionLauncher.launch(
+                                Manifest.permission.POST_NOTIFICATIONS
+                            )
+                        } else {
+                            BudgetWorkScheduler.checkNow(context)
+                            notificationStatus = "Budget check queued."
+                        }
+                    }
+                ) {
+                    Text("Check Budget Now")
+                }
+
+                if (notificationStatus.isNotBlank()) {
+                    Text(
+                        notificationStatus,
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }

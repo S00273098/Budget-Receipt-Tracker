@@ -16,6 +16,8 @@ import java.util.Date
 import java.util.Locale
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 
 @Composable
 fun TransactionsScreen(
@@ -29,6 +31,10 @@ fun TransactionsScreen(
     var filter by rememberSaveable {
         mutableStateOf("ALL")
     }
+
+    val isLandscape =
+        LocalConfiguration.current.orientation ==
+                Configuration.ORIENTATION_LANDSCAPE
 
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -66,7 +72,9 @@ fun TransactionsScreen(
         )
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             listOf(
                 "ALL" to "All",
@@ -79,7 +87,25 @@ fun TransactionsScreen(
                     label = { Text(label) }
                 )
             }
+
+            if (isLandscape) {
+                Spacer(Modifier.weight(1f))
+
+                Button(onClick = onAddTransaction) {
+                    Text("+ Add")
+                }
+            }
         }
+
+        if (!isLandscape) {
+            Button(
+                onClick = onAddTransaction,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("+ Add Transaction")
+            }
+        }
+
 
         Button(
             onClick = onAddTransaction,

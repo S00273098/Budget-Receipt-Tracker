@@ -28,6 +28,10 @@ fun TransactionFormScreen(
     var type by rememberSaveable { mutableStateOf("EXPENSE") }
     var note by rememberSaveable { mutableStateOf("") }
 
+    var formInitialized by rememberSaveable(transactionId) {
+        mutableStateOf(false)
+    }
+
     var receiptUri by rememberSaveable {
         mutableStateOf<String?>(null)
     }
@@ -70,16 +74,19 @@ fun TransactionFormScreen(
 
             originalTransaction = transaction
 
-            transaction?.let {
-                title = it.title
-                amount = it.amount.toString()
-                category = it.category
-                type = it.type
-                note = it.note
-                receiptUri = it.receiptUri
+            if (!formInitialized) {
+                transaction?.let {
+                    title = it.title
+                    amount = it.amount.toString()
+                    category = it.category
+                    type = it.type
+                    note = it.note
+                    receiptUri = it.receiptUri
+                }
             }
         }
 
+        formInitialized = true
         isLoading = false
     }
 
@@ -117,6 +124,7 @@ fun TransactionFormScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)

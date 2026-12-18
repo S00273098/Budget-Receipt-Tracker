@@ -27,6 +27,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.budgetreceipttracker.sensors.SensorController
 import com.example.budgetreceipttracker.ui.screens.SettingsScreen
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Settings
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 
 @Composable
 fun AppNavigation(
@@ -38,6 +46,12 @@ fun AppNavigation(
     navController.currentBackStackEntryAsState()
 
     val currentRoute = backStackEntry?.destination?.route
+
+    val configuration = LocalConfiguration.current
+
+    val isLandscape =
+        configuration.orientation ==
+                Configuration.ORIENTATION_LANDSCAPE
 
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -108,7 +122,10 @@ fun AppNavigation(
 
     Scaffold(
         bottomBar = {
-            if (destinations.any { it.first == currentRoute }) {
+            if (
+                !isLandscape &&
+                destinations.any { it.first == currentRoute }
+            ) {
                 NavigationBar {
                     destinations.forEach { (route, label) ->
                         NavigationBarItem(
@@ -123,7 +140,16 @@ fun AppNavigation(
                                 }
                             },
                             icon = {
-                                Text(label.take(1))
+                                Icon(
+                                    imageVector = when (route) {
+                                        "dashboard" -> Icons.Filled.Home
+                                        "transactions" -> Icons.Filled.ReceiptLong
+                                        "budgets" -> Icons.Filled.AccountBalanceWallet
+                                        "statistics" -> Icons.Filled.BarChart
+                                        else -> Icons.Filled.Settings
+                                    },
+                                    contentDescription = label
+                                )
                             },
                             label = {
                                 Text(label)
@@ -134,11 +160,57 @@ fun AppNavigation(
             }
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = "dashboard",
-            modifier = Modifier.padding(innerPadding)
+
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
+            if (
+                isLandscape &&
+                destinations.any { it.first == currentRoute }
+            ) {
+                NavigationRail(
+                    modifier = Modifier.fillMaxHeight()
+                ) {
+                    destinations.forEach { (route, label) ->
+                        NavigationRailItem(
+                            selected = currentRoute == route,
+                            onClick = {
+                                navController.navigate(route) {
+                                    popUpTo("dashboard") {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = when (route) {
+                                        "dashboard" -> Icons.Filled.Home
+                                        "transactions" -> Icons.Filled.ReceiptLong
+                                        "budgets" -> Icons.Filled.AccountBalanceWallet
+                                        "statistics" -> Icons.Filled.BarChart
+                                        else -> Icons.Filled.Settings
+                                    },
+                                    contentDescription = label
+                                )
+                            },
+                            label = { Text(label) }
+                        )
+                    }
+                }
+            }
+
+            NavHost(
+                navController = navController,
+                startDestination = "dashboard",
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            ) {
+
             composable("dashboard") {
                 DashboardScreen(
                     viewModel = budgetViewModel,
@@ -204,6 +276,7 @@ fun AppNavigation(
 
             composable("settings") {
                 SettingsScreen(budgetViewModel)
+            }
             }
         }
     }

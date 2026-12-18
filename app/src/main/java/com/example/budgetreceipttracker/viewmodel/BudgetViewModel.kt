@@ -11,9 +11,27 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.example.budgetreceipttracker.data.preferences.BudgetPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class BudgetViewModel(application: Application) :
     AndroidViewModel(application) {
+
+    private val budgetPreferences = BudgetPreferences(application)
+
+    private val _monthlyBudget = MutableStateFlow(
+        budgetPreferences.getMonthlyBudget()
+    )
+
+    val monthlyBudget = _monthlyBudget.asStateFlow()
+
+    fun setMonthlyBudget(amount: Double) {
+        if (!amount.isFinite() || amount < 0) return
+
+        budgetPreferences.setMonthlyBudget(amount)
+        _monthlyBudget.value = amount
+    }
 
     private val repository = BudgetRepository(
         BudgetDatabase.getDatabase(application).transactionDao()

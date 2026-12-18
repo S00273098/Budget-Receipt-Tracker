@@ -15,6 +15,8 @@ import com.example.budgetreceipttracker.ui.screens.DashboardScreen
 import com.example.budgetreceipttracker.ui.screens.TransactionFormScreen
 import com.example.budgetreceipttracker.ui.screens.TransactionsScreen
 import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
+import com.example.budgetreceipttracker.ui.screens.BudgetsScreen
+import com.example.budgetreceipttracker.ui.screens.StatisticsScreen
 
 @Composable
 fun AppNavigation(
@@ -124,11 +126,11 @@ fun AppNavigation(
             }
 
             composable("budgets") {
-                PlaceholderScreen("Budgets")
+                BudgetsScreen(budgetViewModel)
             }
 
             composable("statistics") {
-                PlaceholderScreen("Statistics")
+                StatisticsScreen(budgetViewModel)
             }
 
             composable("settings") {

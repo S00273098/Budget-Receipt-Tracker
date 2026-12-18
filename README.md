@@ -118,6 +118,6 @@ The application does not require an online account or external database.
 
 ## Author
 
-Viktor Senkin
+Viktor Senkyn
 
-Student ID: S00273098
+S00273098

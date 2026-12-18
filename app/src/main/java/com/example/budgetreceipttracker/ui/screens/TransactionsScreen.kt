@@ -14,6 +14,8 @@ import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 
 @Composable
 fun TransactionsScreen(
@@ -207,6 +209,38 @@ private fun TransactionCard(
 
             if (transaction.note.isNotBlank()) {
                 Text(transaction.note)
+            }
+
+            var showReceipt by remember {
+                mutableStateOf(false)
+            }
+
+            transaction.receiptUri?.let { uri ->
+
+                OutlinedButton(
+                    onClick = {
+                        showReceipt = !showReceipt
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (showReceipt)
+                            "Hide Receipt"
+                        else
+                            "View Receipt"
+                    )
+                }
+
+                if (showReceipt) {
+                    AsyncImage(
+                        model = uri,
+                        contentDescription = "Saved receipt",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(250.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
 
             Row(

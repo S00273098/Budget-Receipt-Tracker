@@ -12,6 +12,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.example.budgetreceipttracker.data.local.TransactionEntity
 import com.example.budgetreceipttracker.viewmodel.BudgetViewModel
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,6 +27,14 @@ fun TransactionFormScreen(
     var category by rememberSaveable { mutableStateOf("Other") }
     var type by rememberSaveable { mutableStateOf("EXPENSE") }
     var note by rememberSaveable { mutableStateOf("") }
+
+    var receiptUri by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    var showCamera by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     var originalTransaction by remember {
         mutableStateOf<TransactionEntity?>(null)
@@ -66,6 +76,7 @@ fun TransactionFormScreen(
                 category = it.category
                 type = it.type
                 note = it.note
+                receiptUri = it.receiptUri
             }
         }
 
@@ -87,6 +98,19 @@ fun TransactionFormScreen(
                 Text("Go Back")
             }
         }
+        return
+    }
+
+    if (showCamera) {
+        ReceiptCameraScreen(
+            onPhotoCaptured = { uri ->
+                receiptUri = uri
+                showCamera = false
+            },
+            onCancel = {
+                showCamera = false
+            }
+        )
         return
     }
 
@@ -137,6 +161,45 @@ fun TransactionFormScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+
+        Text(
+            "Receipt",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        receiptUri?.let { uri ->
+            AsyncImage(
+                model = uri,
+                contentDescription = "Transaction receipt",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp),
+                contentScale = ContentScale.Fit
+            )
+
+            OutlinedButton(
+                onClick = {
+                    receiptUri = null
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Remove Receipt")
+            }
+        }
+
+        OutlinedButton(
+            onClick = {
+                showCamera = true
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (receiptUri == null)
+                    "Capture Receipt"
+                else
+                    "Retake Receipt"
+            )
+        }
 
         OutlinedTextField(
             value = amount,
@@ -230,7 +293,7 @@ fun TransactionFormScreen(
                         note = note.trim(),
                         date = originalTransaction?.date
                             ?: System.currentTimeMillis(),
-                        receiptUri = originalTransaction?.receiptUri
+                        receiptUri = receiptUri
                     )
 
                     if (transactionId == null) {
